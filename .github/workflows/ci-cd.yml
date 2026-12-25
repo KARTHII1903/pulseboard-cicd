@@ -44,7 +44,7 @@ jobs:
       packages: write
       id-token: write
     outputs:
-      image_digest: ${{ steps.build.outputs.digest }}
+      image_digest: ${{ steps.push.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
 
@@ -63,12 +63,12 @@ jobs:
           tags: |
             type=sha,prefix=sha-
 
-      - id: build
+      - name: Build image (not published yet)
         uses: docker/build-push-action@v6
         with:
           context: .
           file: Dockerfile
-          push: true
+          load: true
           tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -76,7 +76,7 @@ jobs:
       - name: Scan image with Trivy (gate)
         uses: aquasecurity/trivy-action@0.35.0
         with:
-          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+          image-ref: ${{ steps.meta.outputs.tags }}
           format: table
           exit-code: "1"
           ignore-unfixed: true
@@ -85,7 +85,7 @@ jobs:
       - name: Generate CycloneDX SBOM
         uses: aquasecurity/trivy-action@0.35.0
         with:
-          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
+          image-ref: ${{ steps.meta.outputs.tags }}
           format: cyclonedx
           output: sbom.cdx.json
 
@@ -95,25 +95,34 @@ jobs:
           name: sbom-cyclonedx
           path: sbom.cdx.json
 
+      - name: Push image (only if scan passed)
+        id: push
+        env:
+          TAG: ${{ steps.meta.outputs.tags }}
+        run: |
+          docker push "$TAG"
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$TAG" | cut -d@ -f2)
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+
       - name: Install Cosign
         uses: sigstore/cosign-installer@v3.5.0
 
       - name: Sign image (keyless, GitHub OIDC)
         env:
           IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          DIGEST: ${{ steps.build.outputs.digest }}
+          DIGEST: ${{ steps.push.outputs.digest }}
         run: cosign sign --yes "${IMAGE}@${DIGEST}"
 
       - name: Attach SBOM to image
         env:
           IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          DIGEST: ${{ steps.build.outputs.digest }}
+          DIGEST: ${{ steps.push.outputs.digest }}
         run: cosign attest --yes --type cyclonedx --predicate sbom.cdx.json "${IMAGE}@${DIGEST}"
 
       - name: Verify signature
         env:
           IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          DIGEST: ${{ steps.build.outputs.digest }}
+          DIGEST: ${{ steps.push.outputs.digest }}
         run: |
           cosign verify "${IMAGE}@${DIGEST}" \
             --certificate-identity-regexp "^https://github.com/KARTHII1903/pulseboard-cicd/" \
