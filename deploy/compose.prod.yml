@@ -1,0 +1,11 @@
+services:
+  pulseboard:
+    image: ${PULSEBOARD_IMAGE:?Set PULSEBOARD_IMAGE}
+    restart: unless-stopped
+    ports:
+      - "80:8000"
+    volumes:
+      - pulseboard-data:/data
+
+volumes:
+  pulseboard-data:

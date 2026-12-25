@@ -1,0 +1,11 @@
+services:
+  pulseboard:
+    image: ${PULSEBOARD_IMAGE:-pulseboard:local}
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    volumes:
+      - pulseboard-data:/data
+
+volumes:
+  pulseboard-data:

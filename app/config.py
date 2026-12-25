@@ -21,7 +21,11 @@ class Settings:
     version: str = os.getenv("APP_VERSION", "0.1.0")
     host: str = os.getenv("HOST", "0.0.0.0")
     port: int = int(os.getenv("PORT", "8000"))
-    database_url: str = os.getenv("DATABASE_URL", "sqlite:///./pulseboard.db")
+
+    database_url: str = os.getenv(
+        "DATABASE_URL",
+        "sqlite:///./pulseboard.db"
+    )
     probe_timeout: float = float(os.getenv("PROBE_TIMEOUT", "5"))
     probe_targets: list[dict[str, str]] = field(
         default_factory=lambda: _parse_targets(

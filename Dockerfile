@@ -18,6 +18,7 @@ RUN addgroup --system --gid 10001 pulseboard \
     && adduser --system --uid 10001 --gid 10001 --no-create-home pulseboard
 
 WORKDIR /app
+ENV DATABASE_URL=sqlite:////data/pulseboard.db
 COPY --from=builder /wheels /wheels
 COPY app/requirements.txt ./requirements.txt
 RUN pip install --no-index --find-links=/wheels -r requirements.txt \

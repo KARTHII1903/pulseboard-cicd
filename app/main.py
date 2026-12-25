@@ -6,6 +6,7 @@ from sqlalchemy import select
 
 from app.config import settings
 from app.db import ProbeResult, SessionLocal, check_db, init_db
+from app.metrics import metrics_response, record_metrics
 from app.prober import run_probes
 
 
@@ -16,6 +17,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title=settings.app_name, version=settings.version, lifespan=lifespan)
+app.middleware("http")(record_metrics)
 
 
 def _serialize(r: ProbeResult) -> dict:
@@ -37,6 +39,12 @@ def root():
         "version": settings.version,
         "endpoints": ["/healthz", "/readyz", "/probes", "/docs"],
     }
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics():
+    """Prometheus scrape endpoint."""
+    return metrics_response()
 
 
 @app.get("/healthz")
