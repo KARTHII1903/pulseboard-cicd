@@ -5,3 +5,7 @@ __pycache__
 tests
 .github
 .env
+docs
+scripts
+.pytest_cache
+.ruff_cache

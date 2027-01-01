@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PulseBoard · Service health</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+        <rect width="34" height="34" rx="10" fill="currentColor"/>
+        <path d="M4 18h7l4-10 5 18 4-12 2 4h4" stroke="#081e1d" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+      </svg>
+      PulseBoard
+    </div>
+    <span id="mode"></span>
+    <nav>
+      <a id="docs" href="/docs" hidden>API docs ↗</a>
+      <a href="https://github.com/KARTHII1903/pulseboard-cicd">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="row intro">
+    <div>
+      <h1>Service health</h1>
+      <p id="summary" role="status">Loading checks…</p>
+    </div>
+    <div class="actions row">
+      <button id="switch" hidden></button>
+      <button id="run" class="primary" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10a9 9 0 0 0-15-5L3 8m0-6v6h6m-6 6a9 9 0 0 0 15 5l3-3m0 6v-6h-6"/></svg>
+        <span>Run checks</span>
+      </button>
+    </div>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <noscript>Enable JavaScript to display the dashboard.</noscript>
+  <div class="panels">
+    <section class="chart">
+      <div class="row">
+        <h2>Response time</h2>
+        <select id="service" aria-label="Chart service"></select>
+      </div>
+      <div id="timing"></div>
+      <div id="plot"></div>
+    </section>
+    <section class="outcomes">
+      <h2>Check results</h2>
+      <div class="outcome-body">
+        <div class="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="53" pathLength="100"/>
+            <circle id="ratio" cx="60" cy="60" r="53" pathLength="100"/>
+          </svg>
+          <div><strong id="percent"></strong>Pass rate</div>
+        </div>
+        <dl>
+          <div><dt><i class="good"></i>Passed</dt><dd id="passed"></dd></div>
+          <div><dt><i class="bad"></i>Failed</dt><dd id="failed"></dd></div>
+          <div><dt>Total</dt><dd id="total"></dd></div>
+        </dl>
+      </div>
+      <p>Up to 30 recent checks per service</p>
+    </section>
+  </div>
+  <section class="services">
+    <div class="row section-head">
+      <h2>Monitored services</h2>
+      <div class="row group" role="group" aria-label="Filter services">
+        <button id="all" aria-pressed="true">All</button>
+        <button id="failing" aria-pressed="false">Failing</button>
+      </div>
+    </div>
+    <div class="columns caps" aria-hidden="true">
+      <span>Service</span><span>Status</span><span>Latest</span><span>Check history</span><span>Pass rate</span>
+    </div>
+    <div id="list"></div>
+    <p id="empty" hidden></p>
+  </section>
+  <footer class="row">
+    <span id="source"></span>
+    <span>Oldest to newest <b>→</b></span>
+  </footer>
+</main>
+<dialog aria-labelledby="name">
+  <div class="row"><h2 id="name"></h2><button id="close" aria-label="Close history">✕</button></div>
+  <button id="focusChart">Show response chart ↗</button>
+  <table>
+    <thead><tr><th>Time (UTC)</th><th>Result</th><th>HTTP</th><th>Time (ms)</th></tr></thead>
+    <tbody id="history"></tbody>
+  </table>
+</dialog>
+</body>
+</html>

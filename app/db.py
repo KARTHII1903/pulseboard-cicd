@@ -1,7 +1,17 @@
 """Database connectivity (SQLite by default, PostgreSQL later via DATABASE_URL)."""
+
 from datetime import UTC, datetime
 
-from sqlalchemy import Boolean, DateTime, Float, Integer, String, create_engine, text
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    Index,
+    Integer,
+    String,
+    create_engine,
+    text,
+)
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -33,8 +43,16 @@ class ProbeResult(Base):
     )
 
 
+# The dashboard reads the last N results for each (name, URL) pair.
+history_index = Index(
+    "ix_probe_history", ProbeResult.name, ProbeResult.url, ProbeResult.id
+)
+
+
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
+    # create_all does not add indexes to an existing SQLite table.
+    history_index.create(bind=engine, checkfirst=True)
 
 
 def check_db() -> bool:
